@@ -233,6 +233,36 @@ button { font-family: var(--font); cursor: pointer; border: none; }
   color: var(--glow-cyan); text-transform: uppercase;
   display: flex; align-items: center; gap: 8px;
 }
+#question-panel .q-gauge {
+  display: flex; align-items: center; gap: 10px;
+  margin: 10px 0 2px;
+}
+#question-panel .q-gauge-track {
+  flex: 1; height: 16px; border-radius: 999px;
+  background: rgba(255,255,255,0.08);
+  border: 2px solid var(--panel-border);
+  overflow: hidden;
+}
+#question-panel .q-gauge-fill {
+  height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--glow-cyan), var(--glow-gold));
+  width: 0%;
+  transition: width 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+#question-panel .q-gauge-fill.glowing {
+  box-shadow: 0 0 16px var(--glow-cyan), 0 0 4px var(--glow-gold) inset;
+}
+#question-panel .q-gauge-icon {
+  font-size: 24px;
+  filter: drop-shadow(0 0 4px rgba(0,0,0,0.4));
+  transition: transform 0.4s ease;
+}
+#question-panel .q-gauge-icon.bump { animation: gaugebump 0.5s ease; }
+@keyframes gaugebump {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.4) rotate(-8deg); }
+  70% { transform: scale(1.15) rotate(4deg); }
+}
 #question-panel .q-passage-title { font-weight: 900; color: var(--glow-gold); margin-bottom: 6px; }
 #question-panel .q-passage {
   background: rgba(255,255,255,0.07);

@@ -10,7 +10,7 @@ import { pickMath } from './edu/engine.js';
 import { openParentZone } from './ui/parent.js';
 import { sfx } from './audio.js';
 
-const FUEL_SKILLS = ['counting', 'addition', 'subtraction', 'patterns', 'comparison', 'multiplication', 'wordprob'];
+const FUEL_SKILLS = ['counting', 'addition', 'subtraction', 'multiplication', 'comparison', 'multiplication', 'wordprob'];
 
 class TitleBackdrop {
   constructor(game) {
@@ -126,7 +126,11 @@ export class Game {
     ]);
     const fuelQuestions = s.chapter === 0 ? 1 : 2;
     for (let i = 0; i < fuelQuestions; i++) {
-      await ui.askQuestion(pickMath(FUEL_SKILLS[chapterIdx]), { contextLabel: `FUEL CALCULATION ${i + 1} OF ${fuelQuestions}`, icon: '⛽' });
+      await ui.askQuestion(pickMath(FUEL_SKILLS[chapterIdx]), {
+        contextLabel: `FUEL CALCULATION ${i + 1} OF ${fuelQuestions}`,
+        icon: '⛽',
+        gauge: { current: i, total: fuelQuestions, icon: '⛽' }
+      });
     }
     await ui.dialogue([
       { who: 'bolt', text: 'Tanks FULL! Use the joystick to steer, hold TURBO to zoom, grab ⭐ star bits, and dodge those asteroids!' }

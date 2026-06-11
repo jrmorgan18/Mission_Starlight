@@ -28,7 +28,7 @@ export const MATH_SKILLS = {
   counting: { name: 'Counting', icon: '🔢', max: 4 },
   addition: { name: 'Addition', icon: '➕', max: 4 },
   subtraction: { name: 'Subtraction', icon: '➖', max: 4 },
-  multiplication: { name: 'Multiplication', icon: '✖️', max: 4 },
+  multiplication: { name: 'Multiplication', icon: '✖️', max: 5 },
   patterns: { name: 'Patterns & Skip Counting', icon: '🔁', max: 4 },
   comparison: { name: 'Greater & Less', icon: '⚖️', max: 4 },
   wordprob: { name: 'Word Problems', icon: '📖', max: 4 }
@@ -121,9 +121,16 @@ const GEN = {
       return q('multiplication', 'mult-to-100', `${a} × ${b} = ?`, a * b,
         `${a} groups of ${b} make ${a * b}.`);
     }
-    const a = rand(2, 9), b = rand(2, 9);
-    return q('multiplication', 'missing-factor', `${a} × ? = ${a * b}`, b,
-      `How many groups of ${a} make ${a * b}? Count by ${a}s until you reach ${a * b} — it takes ${b} jumps.`);
+    if (level === 4) {
+      const a = rand(2, 9), b = rand(2, 9);
+      return q('multiplication', 'missing-factor', `${a} × ? = ${a * b}`, b,
+        `How many groups of ${a} make ${a * b}? Count by ${a}s until you reach ${a * b} — it takes ${b} jumps.`);
+    }
+    const a = rand(11, 19), b = rand(2, 9);
+    const tens = a - 10;
+    return q('multiplication', 'mult-2digit-1digit', `${a} × ${b} = ?`, a * b,
+      `Break ${a} into 10 + ${tens}. ${b} × 10 = ${b * 10}, and ${b} × ${tens} = ${b * tens}. Add them: ${b * 10} + ${b * tens} = ${a * b}.`,
+      distractors(a * b, 8));
   },
 
   patterns(level) {

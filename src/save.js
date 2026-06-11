@@ -51,8 +51,12 @@ export function resetSave() {
   return state;
 }
 
+// Skip the easiest tier for skills a 6-year-old comfortable with simple
+// multiplication has likely outgrown — they'll still adapt from here.
+const STARTING_LEVEL = { addition: 2, subtraction: 2, multiplication: 2, wordprob: 2 };
+
 export function getSkill(id) {
   const s = loadSave();
-  if (!s.skills[id]) s.skills[id] = { level: 1, correct: 0, wrong: 0, streak: 0 };
+  if (!s.skills[id]) s.skills[id] = { level: STARTING_LEVEL[id] || 1, correct: 0, wrong: 0, streak: 0 };
   return s.skills[id];
 }

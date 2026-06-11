@@ -12,11 +12,11 @@ import { sfx } from '../audio.js';
 /* ---------- shared bits ---------- */
 
 async function askScience(topic, opts = {}) {
-  return ui.askQuestion(pickScience(topic), { contextLabel: opts.label || "BOLT'S DATABANK CHECK", icon: opts.icon || '🔭' });
+  return ui.askQuestion(pickScience(topic), { contextLabel: opts.label || "BOLT'S DATABANK CHECK", icon: opts.icon || '🔭', gauge: opts.gauge });
 }
 
 async function askMath(skill, opts = {}) {
-  return ui.askQuestion(pickMath(skill), { contextLabel: opts.label || 'SHIP COMPUTER', icon: opts.icon || '🧮' });
+  return ui.askQuestion(pickMath(skill), { contextLabel: opts.label || 'SHIP COMPUTER', icon: opts.icon || '🧮', gauge: opts.gauge });
 }
 
 async function askReadingSet(chapterTag, howMany, opts = {}) {
@@ -169,8 +169,8 @@ export async function chapterMars(game) {
   await ui.dialogue([
     { who: 'rusty', text: 'My panels! Now I need to balance my power. My battery math circuits are still dizzy — can you compute for me?' }
   ]);
-  await askMath('addition', { label: "RUSTY'S BATTERY MATH", icon: '🔋' });
-  await askMath('addition', { label: "RUSTY'S BATTERY MATH", icon: '🔋' });
+  await askMath('addition', { label: "RUSTY'S BATTERY MATH", icon: '🔋', gauge: { current: 0, total: 2, icon: '🔋' } });
+  await askMath('addition', { label: "RUSTY'S BATTERY MATH", icon: '🔋', gauge: { current: 1, total: 2, icon: '🔋' } });
 
   await ui.dialogue([
     { who: 'rusty', text: 'POWER: 100%! Hop on, friends — next stop, Sunset Canyon! Wheeeee!' },
@@ -231,8 +231,8 @@ export async function chapterEuropa(game) {
   await ui.dialogue([
     { who: 'pip', text: 'The bubble garden is right below us! But the ice is thick. Our drill needs power — it runs on MINUS-energy. Take-away math!' }
   ]);
-  await askMath('subtraction', { label: 'POWER THE ICE DRILL', icon: '🧊' });
-  await askMath('subtraction', { label: 'POWER THE ICE DRILL', icon: '🧊' });
+  await askMath('subtraction', { label: 'POWER THE ICE DRILL', icon: '🧊', gauge: { current: 0, total: 2, icon: '🧊' } });
+  await askMath('subtraction', { label: 'POWER THE ICE DRILL', icon: '🧊', gauge: { current: 1, total: 2, icon: '🧊' } });
 
   await ui.dialogue([
     { who: 'bolt', text: 'Drill is humming! Three frosty mounds ahead — Luma\'s shard sleeps under ONE of them. Drill away, Cadet!' }
@@ -307,7 +307,7 @@ export async function chapterSaturn(game) {
   await ui.dialogue([
     { who: 'zip', text: 'Wanna catch it? Then you gotta SURF! The ring chunks drift in a counting-by-fives rhythm. Warm up those pattern skills!' }
   ]);
-  await askMath('patterns', { label: "ZIP'S SURF SCHOOL", icon: '🏄' });
+  await askMath('patterns', { label: "ZIP'S SURF SCHOOL", icon: '🏄', gauge: { current: 0, total: 1, icon: '🏄' } });
 
   await ui.dialogue([
     { who: 'zip', text: 'You\'re ready! Tap LEFT, MIDDLE, or RIGHT to steer your board. Surf through the gates counting by FIVES: 5, 10, 15... GO GO GO!' }
@@ -371,8 +371,8 @@ export async function chapterPluto(game) {
     { who: 'frost', text: 'The Shadow Planet has a name, then. Catch Whizzer — his shard may light the way to it.' },
     { who: 'frost', text: 'But Whizzer is FAST. To match his zoom, charge your boots with multiplying power!' }
   ]);
-  await askMath('multiplication', { label: 'CHARGE YOUR ZOOM BOOTS', icon: '⚡' });
-  await askMath('wordprob', { label: 'CHARGE YOUR ZOOM BOOTS', icon: '⚡' });
+  await askMath('multiplication', { label: 'CHARGE YOUR ZOOM BOOTS', icon: '⚡', gauge: { current: 0, total: 2, icon: '⚡' } });
+  await askMath('wordprob', { label: 'CHARGE YOUR ZOOM BOOTS', icon: '⚡', gauge: { current: 1, total: 2, icon: '⚡' } });
 
   await ui.dialogue([{ who: 'frost', text: 'Here he comes! Tap Whizzer the comet as he swoops by — four taps and he\'ll stop to chat!' }]);
   const comet = await cometTag(scene, game);
@@ -565,10 +565,11 @@ export async function chapterFinale(game) {
   const reviewPlan = ['counting', 'addition', 'subtraction', 'patterns', 'science:nebula', 'science:stars', 'wordprob'];
   for (let i = 0; i < reviewPlan.length; i++) {
     const spec = reviewPlan[i];
+    const gauge = { current: i, total: reviewPlan.length, icon: '💎' };
     if (spec.startsWith('science:')) {
-      await askScience(spec.split(':')[1], { label: `LIGHT SHARD ${i + 1} OF 7`, icon: '💎' });
+      await askScience(spec.split(':')[1], { label: `LIGHT SHARD ${i + 1} OF 7`, icon: '💎', gauge });
     } else {
-      await askMath(spec, { label: `LIGHT SHARD ${i + 1} OF 7`, icon: '💎' });
+      await askMath(spec, { label: `LIGHT SHARD ${i + 1} OF 7`, icon: '💎', gauge });
     }
     sfx.shard();
     const k = (i + 1) / 7;

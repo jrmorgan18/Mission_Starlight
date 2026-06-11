@@ -193,7 +193,7 @@ export function dialogue(lines) {
  * they get it. Mastery only counts the FIRST attempt.
  * Resolves { firstTry: boolean }.
  */
-export function askQuestion(question, { contextLabel = 'BOLT NEEDS YOUR HELP', icon = '🤖' } = {}) {
+export function askQuestion(question, { contextLabel = 'BOLT NEEDS YOUR HELP', icon = '🤖', gauge = null } = {}) {
   return new Promise((resolve) => {
     const panel = el('div');
     panel.id = 'question-panel';
@@ -203,6 +203,18 @@ export function askQuestion(question, { contextLabel = 'BOLT NEEDS YOUR HELP', i
     const speakBtn = el('button', 'speak-btn', '🔊');
     ctx.appendChild(speakBtn);
     panel.appendChild(ctx);
+
+    let gaugeFill, gaugeIcon;
+    if (gauge) {
+      const wrap = el('div', 'q-gauge');
+      const track = el('div', 'q-gauge-track');
+      gaugeFill = el('div', 'q-gauge-fill');
+      gaugeFill.style.width = `${Math.round((gauge.current / gauge.total) * 100)}%`;
+      track.appendChild(gaugeFill);
+      gaugeIcon = el('span', 'q-gauge-icon', gauge.icon || '⛽');
+      wrap.append(track, gaugeIcon);
+      panel.appendChild(wrap);
+    }
 
     if (question.passage) {
       const p = el('div', 'q-passage');
@@ -267,6 +279,13 @@ export function askQuestion(question, { contextLabel = 'BOLT NEEDS YOUR HELP', i
           feedback.textContent = (firstTry ? '🎉 Amazing! ' : '⭐ You got it! ') + question.explain;
           hintBtn.style.display = 'none';
           goBtn.style.display = '';
+          if (gaugeFill) {
+            requestAnimationFrame(() => {
+              gaugeFill.style.width = `${Math.round(((gauge.current + 1) / gauge.total) * 100)}%`;
+              gaugeFill.classList.add('glowing');
+              gaugeIcon.classList.add('bump');
+            });
+          }
           goBtn.onclick = () => {
             stopSpeaking();
             panel.remove();
