@@ -1,0 +1,7 @@
+{
+  "name": "mission-starlight",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A 3D educational space adventure. No build step - serve statically."
+}
