@@ -4,6 +4,7 @@ import { loadSave, save, resetSave } from '../save.js';
 import { skillReport } from '../edu/engine.js';
 import { BADGES } from '../content.js';
 import { setMusicOn } from '../audio.js';
+import { SAGA_GAMES, sagaStatus, setSagaReward } from '../saga.js';
 
 function el(tag, cls, text) {
   const n = document.createElement(tag);
@@ -97,6 +98,29 @@ function buildZone(onReset) {
     tricky.appendChild(row);
   }
   body.appendChild(tricky);
+
+  /* ---- grand prize saga (shared across all 5 games) ---- */
+  const saga = el('div', 'pz-section');
+  saga.appendChild(el('h3', '', '🏆 GRAND PRIZE SAGA'));
+  const piecesRow = el('div', 'saga-pieces');
+  for (const g of SAGA_GAMES) {
+    const status = sagaStatus();
+    const piece = el('div', 'saga-piece' + (status.pieces[g.id] ? ' got' : ''));
+    piece.textContent = status.pieces[g.id] ? '🧩' : '·';
+    piece.title = g.name;
+    piecesRow.appendChild(piece);
+  }
+  saga.appendChild(piecesRow);
+  const status = sagaStatus();
+  saga.appendChild(el('div', 'skill-row', `${status.count} of ${status.total} pieces collected — finish each Mission: Starlight game to earn a piece!`));
+  const rewardRow = el('div', 'saga-reward-row');
+  rewardRow.appendChild(el('div', 'pr-milestone', 'Grand Prize (when all 5 are collected):'));
+  const rewardInput = el('input');
+  rewardInput.value = status.reward;
+  rewardInput.onchange = () => setSagaReward(rewardInput.value);
+  rewardRow.appendChild(rewardInput);
+  saga.appendChild(rewardRow);
+  body.appendChild(saga);
 
   /* ---- real-world prizes ---- */
   const prizes = el('div', 'pz-section');

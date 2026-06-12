@@ -6,7 +6,7 @@ const DEFAULT_PRIZES = [
   { milestone: 'shards5', label: 'Collect 5 Starlight Shards', reward: 'Extra treat with dinner' },
   { milestone: 'journal10', label: 'Learn 10 Star Journal facts', reward: '15 minutes extra tablet time' },
   { milestone: 'planet9', label: 'Find Planet Nine', reward: '30 minutes extra Roblox time' },
-  { milestone: 'finish', label: 'Bring the baby star home', reward: 'Hyper Kidz or Sky Zone trip' }
+  { milestone: 'finish', label: 'Bring the baby star home', reward: '1 of 5 pieces toward the Grand Prize — see below!' }
 ];
 
 function defaultSave() {
@@ -20,6 +20,7 @@ function defaultSave() {
     clues: [],           // mystery clue ids
     badges: [],          // earned milestone ids
     skills: {},          // skillId -> { level, correct, wrong, streak }
+    missCount: 0,        // game-wide wrong-answer tally; at 3 we ease a level back, then reset
     journal: [],         // missed-question memory entries
     factsLearned: [],    // science fact ids seen (right OR wrong) for the databank
     parent: { prizes: DEFAULT_PRIZES, soundOn: true, musicOn: true, difficultyOffset: 0 },

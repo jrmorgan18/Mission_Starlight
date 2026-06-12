@@ -9,6 +9,7 @@ import * as ui from './ui/ui.js';
 import { pickMath } from './edu/engine.js';
 import { openParentZone } from './ui/parent.js';
 import { sfx } from './audio.js';
+import { collectSagaPiece } from './saga.js';
 
 const FUEL_SKILLS = ['counting', 'addition', 'subtraction', 'multiplication', 'comparison', 'multiplication', 'wordprob'];
 
@@ -99,13 +100,15 @@ export class Game {
   checkBadges() {
     const s = loadSave();
     for (const badge of BADGES) {
-      if (!s.badges.includes(badge.id) && badge.test(s)) {
+      const earned = badge.test(s);
+      if (earned && !s.badges.includes(badge.id)) {
         s.badges.push(badge.id);
         save();
         const prize = s.parent.prizes.find((p) => p.milestone === badge.id);
         ui.rewardBurst(badge.icon, `Badge earned: ${badge.name}!`,
           prize ? `Show a grown-up — this badge is worth a real prize: "${prize.reward}" 🎁` : 'You\'re becoming a legend of the spaceways!');
       }
+      if (badge.id === 'finish' && earned) collectSagaPiece('game1');
     }
   }
 
@@ -147,6 +150,7 @@ export class Game {
   async start() {
     const s = loadSave();
     ui.buildHUD(this);
+    this.checkBadges();   // backfills saga progress for already-finished saves
     await this.toBackdrop();
 
     const choice = await ui.titleScreen(!!s.name);
@@ -176,26 +180,53 @@ export class Game {
       const i = loadSave().chapter;
       const ch = CHAPTERS[i];
       if (ui.isFaded()) await this.toBackdrop();
-      await ui.chapterCard(i + 1, ch.name, ch.sub);
-      await this.flight(ch.planet, ch.name);
-      await CHAPTER_SCRIPTS[i](this);
-      const st = loadSave();
-      st.chapter = i + 1;
-      save();
-      this.checkBadges();
+      try {
+        await ui.chapterCard(i + 1, ch.name, ch.sub);
+        await this.flight(ch.planet, ch.name);
+        await CHAPTER_SCRIPTS[i](this);
+        const st = loadSave();
+        st.chapter = i + 1;
+        save();
+        this.checkBadges();
+      } catch (e) {
+        if (e instanceof ui.DemotionSignal) { await this.goBackAChapter(i); continue; }
+        throw e;
+      }
     }
 
     // story complete: free-play replay menu
     await this.freePlay();
   }
 
+  /** Three cumulative wrong answers: bounce the player back one planet to practice, then work forward again. */
+  async goBackAChapter(fromIndex) {
+    const target = Math.max(0, fromIndex - 1);
+    const st = loadSave();
+    st.chapter = target;
+    save();
+    // tear down any half-built chapter scene so we return cleanly to the backdrop
+    if (this.activeScene && this.activeScene !== this.backdrop && this.activeScene.dispose) {
+      try { this.activeScene.dispose(); } catch { /* best effort */ }
+    }
+    ui.setObjective('');
+    if (!ui.isFaded()) await ui.fade(true);
+    await this.toBackdrop();
+    await ui.dialogue([
+      { who: 'bolt', text: `That's three oopsies, Cadet — totally okay! Let's zoom back to ${CHAPTERS[target].name} and warm up those brain-thrusters. 🚀` }
+    ]);
+  }
+
   async freePlay() {
     for (;;) {
       await this.toBackdrop();
       const pick = await this.replayMenu();
-      await ui.chapterCard(pick + 1, CHAPTERS[pick].name, CHAPTERS[pick].sub);
-      await this.flight(CHAPTERS[pick].planet, CHAPTERS[pick].name);
-      await CHAPTER_SCRIPTS[pick](this);
+      try {
+        await ui.chapterCard(pick + 1, CHAPTERS[pick].name, CHAPTERS[pick].sub);
+        await this.flight(CHAPTERS[pick].planet, CHAPTERS[pick].name);
+        await CHAPTER_SCRIPTS[pick](this);
+      } catch (e) {
+        if (!(e instanceof ui.DemotionSignal)) throw e;   // in free-play, just bow back out to the menu
+      }
     }
   }
 

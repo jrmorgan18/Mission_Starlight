@@ -1,5 +1,5 @@
 /* Mission: Starlight service worker — cache-first so the game works offline after first play. */
-const CACHE = 'starlight-v1';
+const CACHE = 'starlight-v4';
 const CORE = [
   '.',
   'index.html',
@@ -21,8 +21,27 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+// Code (HTML/CSS/JS/manifest) is network-first so edits show up immediately when online,
+// falling back to cache offline. Big static assets (vendor, images, fonts) stay cache-first for speed.
+const CODE_RE = /\.(html|css|js|webmanifest)$/i;
+
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
+  const url = new URL(e.request.url);
+  const isCode = e.request.mode === 'navigate' || CODE_RE.test(url.pathname);
+
+  if (isCode) {
+    e.respondWith(
+      fetch(e.request)
+        .then((res) => {
+          if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
+          return res;
+        })
+        .catch(() => caches.match(e.request).then((hit) => hit || caches.match('index.html')))
+    );
+    return;
+  }
+
   e.respondWith(
     caches.match(e.request).then((hit) => {
       if (hit) return hit;

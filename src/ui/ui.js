@@ -52,7 +52,12 @@ export function buildHUD(game) {
   shards.append('💎', el('span', '', '0'));
   const bits = el('div', 'hud-pill');
   bits.append('⭐', el('span', '', '0'));
-  left.append(shards, bits);
+  // "Oops meter": 3 wrong answers anywhere in the game bounce the player back one planet, then resets.
+  const strikes = el('div', 'hud-pill strikes-pill');
+  strikes.title = 'Oops meter — 3 wrong answers and we zoom back a planet to practice';
+  const strikeDots = [0, 1, 2].map(() => el('span', 'strike-dot'));
+  strikes.append('💭', ...strikeDots);
+  left.append(shards, bits, strikes);
 
   const right = el('div', 'hud-group');
   const journalBtn = el('button', 'hud-btn', '📔');
@@ -82,7 +87,7 @@ export function buildHUD(game) {
   const fade = el('div', 'fade-overlay');
   root().appendChild(fade);
 
-  hudEls = { hud, shards: shards.lastChild, bits: bits.lastChild, objective, toasts, fade };
+  hudEls = { hud, shards: shards.lastChild, bits: bits.lastChild, strikes, strikeDots, objective, toasts, fade };
   refreshHUD();
 }
 
@@ -91,6 +96,20 @@ export function refreshHUD() {
   const s = loadSave();
   hudEls.shards.textContent = String(s.shards);
   hudEls.bits.textContent = String(s.starBits);
+  const miss = s.missCount || 0;
+  hudEls.strikeDots.forEach((d, i) => d.classList.toggle('filled', i < miss));
+}
+
+/** Thrown out of askQuestion when the 3rd cumulative miss should send the player back a planet. */
+export class DemotionSignal extends Error {
+  constructor() { super('demote'); this.name = 'DemotionSignal'; }
+}
+
+/** Animate the oops meter clearing after a reset. */
+function flashOopsReset() {
+  if (!hudEls) return;
+  hudEls.strikes.classList.add('eased');
+  setTimeout(() => hudEls.strikes.classList.remove('eased'), 1200);
 }
 
 export function setObjective(text) {
@@ -194,7 +213,9 @@ export function dialogue(lines) {
  * Resolves { firstTry: boolean }.
  */
 export function askQuestion(question, { contextLabel = 'BOLT NEEDS YOUR HELP', icon = '🤖', gauge = null } = {}) {
-  return new Promise((resolve) => {
+  window.__lastQuestion = question;   // automation/test hook (like window.__drumExpected)
+  return new Promise((resolve, reject) => {
+    let demote = false;   // set when the 3rd cumulative miss should bounce us back a planet
     const panel = el('div');
     panel.id = 'question-panel';
 
@@ -269,6 +290,17 @@ export function askQuestion(question, { contextLabel = 'BOLT NEEDS YOUR HELP', i
         if (!attempted) {
           attempted = true;
           recordAnswer(question, correct);
+          refreshHUD();
+          // a wrong answer that leaves the tally at 0 means it just hit 3 and reset
+          if (!correct && (loadSave().missCount || 0) === 0) {
+            flashOopsReset();
+            if ((loadSave().chapter || 0) > 0) {   // past the first planet: bounce back one after this question
+              demote = true;
+              toast('Three oopsies! We\'ll pop back a planet to practice. 🚀', true);
+            } else {
+              toast('Take your time — you\'ve got this! 💪', true);
+            }
+          }
         }
         if (correct) {
           solved = true;
@@ -289,7 +321,8 @@ export function askQuestion(question, { contextLabel = 'BOLT NEEDS YOUR HELP', i
           goBtn.onclick = () => {
             stopSpeaking();
             panel.remove();
-            resolve({ firstTry });
+            if (demote) reject(new DemotionSignal());
+            else resolve({ firstTry });
           };
         } else {
           firstTry = false;

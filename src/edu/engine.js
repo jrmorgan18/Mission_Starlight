@@ -77,12 +77,9 @@ export function recordAnswer(question, correct) {
     }
   } else {
     sk.wrong++;
-    if (sk.streak <= -1 && sk.level > 1) {   // two misses in a row: ease off quietly
-      sk.level--;
-      sk.streak = 0;
-    } else {
-      sk.streak = Math.min(sk.streak, 0) - 1;
-    }
+    sk.streak = Math.min(sk.streak, 0) - 1;
+    s.missCount = (s.missCount || 0) + 1;
+    if (s.missCount >= 3) s.missCount = 0;   // three wrong anywhere: reset tally (the UI sends them back a planet)
     addJournalEntry(question);
     if (question.kind === 'science' && !reviewQueue.includes(question.id)) reviewQueue.push(question.id);
   }
