@@ -1,5 +1,5 @@
 /* Mission: Starlight service worker — cache-first so the game works offline after first play. */
-const CACHE = 'starlight-v4';
+const CACHE = 'starlight-v5';
 const CORE = [
   '.',
   'index.html',
